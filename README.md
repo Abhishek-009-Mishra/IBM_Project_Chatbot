@@ -151,5 +151,5 @@ dashboard (never commit `.env`), and set `ADMIN_TOKEN`.
 | Changed `EMBEDDING_MODEL` | Rebuild the index (the dashboard/status shows a stale-model flag). |
 
 
-Apriori
-Fp Growth
+
+
