@@ -1,0 +1,22 @@
+# NEET Chatbot 3.0 — runtime dependencies
+flask>=3.1.3
+python-dotenv>=1.0.1
+gunicorn>=22.0.0
+
+# Multi-agent orchestration
+langgraph>=0.2.60
+langchain-core>=0.3.0
+langchain-text-splitters>=0.3.0
+
+# LLM providers (selected with LLM_PROVIDER; credentials are never required to start the app)
+langchain-ibm>=0.3.0        # IBM watsonx.ai / Granite (production target)
+groq>=0.30.0                # development fallback provider
+
+# RAG: PDF -> chunks -> embeddings -> FAISS
+pypdf>=4.3.0
+sentence-transformers>=3.0.0   # pulls in PyTorch (large). CPU-only: see README
+faiss-cpu>=1.8.0
+numpy>=1.26.0
+
+# Optional short-term chat memory (set REDIS_ENABLED=true)
+redis>=5.2.0

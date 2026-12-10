@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0
+reportlab>=4.0         # generates tiny test PDFs
+playwright>=1.45       # optional: tests/ui_smoke_fake.py

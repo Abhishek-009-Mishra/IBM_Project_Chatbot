@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEET Prep Bot 3.0 — Multi-Agent Study Assistant</title>
+    <meta name="description" content="NEET preparation assistant: doubt solving, NCERT search, previous-year questions, quizzes, revision and progress tracking.">
+    <meta name="theme-color" content="#12141f">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a class="brand" href="/">
+                <span class="brand-icon">N</span>
+                <span>NEET Prep Bot</span>
+            </a>
+            <div class="tabs" role="tablist" aria-label="Sections">
+                <button class="tab active" role="tab" data-view="chat">Chat</button>
+                <button class="tab" role="tab" data-view="quiz">Quiz</button>
+                <button class="tab" role="tab" data-view="revision">Revision</button>
+                <button class="tab" role="tab" data-view="dashboard">Dashboard</button>
+                <button class="tab" role="tab" data-view="library">Library</button>
+            </div>
+            <div class="nav-actions">
+                <label class="subject-pick" title="Applies to chat, quiz and revision">
+                    <span class="sr-only">Subject</span>
+                    <select id="subjectSelect" aria-label="Subject">
+                        <option value="all">All subjects</option>
+                        {% for s in subjects %}<option value="{{ s }}">{{ s | capitalize }}</option>{% endfor %}
+                    </select>
+                </label>
+                <button class="nav-btn" id="historyBtn" title="Conversation history">History</button>
+                <button class="nav-btn" id="clearBtn" title="Start a new chat">New Chat</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main">
+
+        <!-- ───────── CHAT ───────── -->
+        <section class="view active" id="view-chat">
+            <div class="chat-card">
+                <div class="book-status" id="statusStrip">
+                    <span class="dot"></span><span id="statusText">Checking model and index…</span>
+                </div>
+
+                <div class="messages" id="chatMessages">
+                    <div class="welcome" id="welcomeScreen">
+                        <h1>Ask your books anything.</h1>
+                        <p>Pick a subject, then ask a doubt, search NCERT, find previous-year questions, or ask for a quiz or revision notes. Every answer shows which model wrote it and which textbook page it came from.</p>
+                        <div class="chip-row">
+                            <button class="chip" data-q="Explain Newton's second law of motion with an example.">Newton's second law</button>
+                            <button class="chip" data-q="What is the difference between mitosis and meiosis?">Mitosis vs meiosis</button>
+                            <button class="chip" data-q="Explain the concept of hybridization in organic chemistry.">Hybridization basics</button>
+                            <button class="chip" data-q="Which chapter covers photosynthesis in NCERT?">Find in NCERT</button>
+                            <button class="chip" data-q="Quiz me on cell division">Quiz me</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="typing" id="typingIndicator">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                    <span id="typingText">Reading your books...</span>
+                </div>
+
+                <div class="input-bar">
+                    <select id="modeSelect" class="mode-select" aria-label="Agent mode" title="Which agent answers">
+                        <option value="auto">Auto</option>
+                        <option value="doubt">Doubt solver</option>
+                        <option value="ncert">NCERT search</option>
+                        <option value="pyq">Previous year Qs</option>
+                        <option value="quiz">Quiz</option>
+                        <option value="revision">Revision</option>
+                        <option value="progress">My progress</option>
+                    </select>
+                    <form id="chatForm" class="input-row" autocomplete="off">
+                        <input type="text" class="chat-input" id="userInput" maxlength="4000"
+                               placeholder="Ask a NEET question..." aria-label="Message">
+                        <button type="submit" class="send-btn" id="sendBtn" title="Send message">&#8594;</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ───────── QUIZ ───────── -->
+        <section class="view" id="view-quiz">
+            <div class="panel">
+                <h2>Practice quiz</h2>
+                <p class="muted">AI-generated MCQs written from your textbook passages. They are practice questions, not previous-year questions.</p>
+                <form id="quizForm" class="form-row" autocomplete="off">
+                    <input type="text" id="quizTopic" class="field grow" placeholder="Topic, e.g. photosynthesis" required aria-label="Quiz topic">
+                    <select id="quizCount" class="field" aria-label="Number of questions">
+                        <option>3</option><option selected>5</option><option>10</option><option>15</option>
+                    </select>
+                    <select id="quizDifficulty" class="field" aria-label="Difficulty">
+                        <option value="neet" selected>NEET level</option><option value="easy">Easy</option>
+                        <option value="medium">Medium</option><option value="hard">Hard</option>
+                    </select>
+                    <button class="btn primary" id="quizGo" type="submit">Generate</button>
+                </form>
+                <div id="quizOut"></div>
+            </div>
+        </section>
+
+        <!-- ───────── REVISION ───────── -->
+        <section class="view" id="view-revision">
+            <div class="panel">
+                <h2>Revision</h2>
+                <p class="muted">Compact notes or flashcards from your textbook passages. Leave the topic blank to revise your weakest quiz topic.</p>
+                <form id="revForm" class="form-row" autocomplete="off">
+                    <input type="text" id="revTopic" class="field grow" placeholder="Topic (blank = my weak topics)" aria-label="Revision topic">
+                    <select id="revFormat" class="field" aria-label="Format">
+                        <option value="notes">Notes</option><option value="flashcards">Flashcards</option>
+                    </select>
+                    <button class="btn primary" id="revGo" type="submit">Revise</button>
+                </form>
+                <div id="revOut"></div>
+            </div>
+        </section>
+
+        <!-- ───────── DASHBOARD ───────── -->
+        <section class="view" id="view-dashboard">
+            <div class="panel">
+                <h2>Performance dashboard</h2>
+                <div id="dashOut"><p class="muted">Loading…</p></div>
+            </div>
+        </section>
+
+        <!-- ───────── LIBRARY ───────── -->
+        <section class="view" id="view-library">
+            <div class="panel">
+                <h2>Library</h2>
+                <p class="muted">Upload NCERT textbooks (and previous-year question papers) as PDFs, then rebuild the index so they become searchable. Scanned image-only PDFs are not supported.</p>
+                <div id="adminRow" class="form-row" hidden>
+                    <input type="password" id="adminToken" class="field grow" placeholder="Admin token" aria-label="Admin token" autocomplete="off">
+                </div>
+                <form id="uploadForm" class="form-row" autocomplete="off">
+                    <input type="file" id="uploadFiles" class="field grow" accept="application/pdf,.pdf" multiple required aria-label="PDF files">
+                    <select id="uploadSubject" class="field" aria-label="Subject">
+                        {% for s in subjects %}<option value="{{ s }}">{{ s | capitalize }}</option>{% endfor %}
+                    </select>
+                    <select id="uploadKind" class="field" aria-label="Type">
+                        <option value="ncert">NCERT textbook</option>
+                        <option value="pyq">Previous year questions</option>
+                        <option value="reference">Other reference</option>
+                    </select>
+                    <input type="text" id="uploadTitle" class="field" placeholder="Title, e.g. NCERT Biology XI" aria-label="Title">
+                    <button class="btn primary" type="submit">Upload</button>
+                </form>
+                <div class="form-row">
+                    <button class="btn" id="rebuildBtn" type="button">Rebuild index</button>
+                    <span class="muted" id="libStatus"></span>
+                </div>
+                <div id="libOut" class="table-wrap"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ───────── HISTORY DRAWER ───────── -->
+    <aside class="drawer" id="historyPanel" aria-label="Conversation history" hidden>
+        <div class="drawer-head">
+            <strong>Conversation history</strong>
+            <button class="nav-btn" id="historyClose">Close</button>
+        </div>
+        <div id="historyList" class="drawer-body"></div>
+    </aside>
+
+    <footer class="footer">
+        <p>Answers are grounded in the books you upload. Citations list the passages the model was shown. Always cross-check before your exam.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
