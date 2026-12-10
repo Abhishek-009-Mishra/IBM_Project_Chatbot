@@ -4,7 +4,7 @@ A multi-agent NEET preparation assistant. Flask backend, LangGraph agent routing
 **your own** NCERT PDFs, and IBM watsonx.ai (Granite) as the intended production model.
 
 Six agents: **Doubt Solver · NCERT Search · Previous Year Questions · Quiz Generator · Revision · Progress Tracker**.
-
+https://ibm-project-chatbot.onrender.com
 ## What you get
 
 | Area | Details |
