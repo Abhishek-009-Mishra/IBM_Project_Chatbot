@@ -7,8 +7,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
 RUN mkdir -p data books
-# Persist /app/data (index + SQLite) and /app/books (PDFs) with volumes.
-VOLUME ["/app/data", "/app/books"]
+# Persistence: attach a Railway Volume (e.g. mounted at /app/data) in the Railway dashboard.
 ENV HOST=0.0.0.0 PORT=8000
 EXPOSE 8000
 # One worker + threads: the FAISS index and embedding model live in process memory.
